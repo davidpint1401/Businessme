@@ -626,6 +626,14 @@ a.report__cover { display: block; }
 .early__grid img { width: 100%; height: auto; border-radius: 10px; }
 .form__note { margin: -.25rem 0 1rem; font-size: .9rem; color: var(--gray-600); }
 
+/* Formación y certificaciones */
+.certs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 1rem; list-style: none; margin: 1.5rem 0 1rem; padding: 0; }
+.cert { display: flex; flex-direction: column; gap: .35rem; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); border-top: 5px solid var(--blue); padding: 1.1rem 1.1rem 1.2rem; }
+.cert__issuer { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue-text); }
+.cert h3 { font-size: 1.45rem; line-height: 1.1; margin: 0; }
+.cert p { margin: 0; font-size: .875rem; color: var(--gray-600); }
+.cert a { margin-top: auto; padding-top: .5rem; font-weight: 600; font-size: .9rem; }
+
 /* Cómo trabajo: recuadro lavanda */
 .steps {
   background: var(--lavender);

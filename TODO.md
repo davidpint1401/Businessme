@@ -10,6 +10,8 @@
 - [ ] Rucha: `[CAPTURAS_RUCHA]` (capturas de los informes o de Ads Manager).
 
 ## Hecho en esta etapa
+- [x] Sección «Formación y certificaciones» (4 Coursera + 4 Meta Blueprint) y LinkedIn en Sobre mí, contacto, footer y JSON-LD.
+- [ ] Faltan certificados por subir (David los enviará).
 - [x] Idioma y precios automáticos según el país (api/geo.js). Solo funciona ya publicado en Vercel.
 - [x] Manual de marca (desde $400 VE / $600 internacional), plan personalizado y bloque «Mi compromiso contigo».
 - [x] Plan personalizado: sesión con costo, propuesta inicial adaptada al presupuesto (sin precio fijo publicado).
