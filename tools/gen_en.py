@@ -26,6 +26,8 @@ def tr(text):
         return numbers(text)
     if core in T:
         out = T[core]
+    elif core.startswith("Mis inicios en Meta Ads · Publicación "):
+        out = core.replace("Mis inicios en Meta Ads · Publicación ", "Early Meta Ads work · Post ")
     else:
         out = re.sub(r"\b(" + "|".join(MONTHS) + r")\b", lambda m: MONTHS[m.group(1)], core)
         if re.search(r"[a-záéíóúñ]{4,}", re.sub(r"\b(" + "|".join(MONTHS.values()) + r")\b", "", out)) and not re.fullmatch(r"[\w.@-]+(\.[a-z]+)+|[A-Z][\w .&-]*", out):
@@ -47,7 +49,7 @@ def convert(src, es_path, en_path):
     for p in parts:
         if p.startswith("<script") or p.startswith("<!--"):
             out.append(p); continue
-        p = re.sub(r'\b(alt|aria-label|title|content|placeholder|value)="([^"]*)"',
+        p = re.sub(r'\b(alt|aria-label|title|content|placeholder|value|data-lightbox-caption|data-pick-service)="([^"]*)"',
                    lambda m: f'{m.group(1)}="{tr(m.group(2))}"', p)
         p = re.sub(r">([^<]+)<", lambda m: ">" + tr(m.group(1)) + "<", p)
         out.append(p)
@@ -59,8 +61,8 @@ def convert(src, es_path, en_path):
     html = html.replace('data-region="ve"', 'data-region="int"', 1)
     html = html.replace('data-set-region="ve" aria-pressed="true"', 'data-set-region="ve" aria-pressed="false"').replace('data-set-region="int" aria-pressed="false"', 'data-set-region="int" aria-pressed="true"')
     html = html.replace('content="es_VE"', 'content="__ES__"').replace('content="en_US"', 'content="es_VE"').replace('content="__ES__"', 'content="en_US"')
-    html = re.sub(r'(<link rel="canonical" href="https://\[DOMINIO\])[^"]*"', rf'\g<1>{en_path}"', html)
-    html = re.sub(r'(<meta property="og:url" content="https://\[DOMINIO\])[^"]*"', rf'\g<1>{en_path}"', html)
+    html = re.sub(r'(<link rel="canonical" href="https://davidpint1401\.vercel\.app)[^"]*"', rf'\g<1>{en_path}"', html)
+    html = re.sub(r'(<meta property="og:url" content="https://davidpint1401\.vercel\.app)[^"]*"', rf'\g<1>{en_path}"', html)
     html = re.sub(r'href="(/[^"]*)"', lambda m: f'href="{es_to_en_path(m.group(1))}"' if not m.group(1).startswith(("/assets", "/en/")) else m.group(0), html)
     html = re.sub(r'<span aria-current="true" lang="es">ES</span>\s*<a href="[^"]*" hreflang="en" lang="en" aria-label="EN · English version">EN</a>',
                   f'<a href="{es_path}" hreflang="es" lang="es" aria-label="ES · Versión en español">ES</a>\n        <span aria-current="true" lang="en">EN</span>', html)
@@ -71,8 +73,9 @@ def convert(src, es_path, en_path):
     html = html.replace('"Gestión de Meta Ads, páginas web y landing pages, y configuración de Business Manager para negocios."',
                         '"Meta Ads management, websites and landing pages, and Business Manager setup for businesses."')
     html = html.replace('"jobTitle": "Meta Ads Manager y desarrollador front-end"', '"jobTitle": "Meta Ads Manager and front-end developer"')
-    html = html.replace('"url": "https://[DOMINIO]/",', '"url": "https://[DOMINIO]/en/",')
-    html = html.replace('"paymentAccepted": "USD, USDT, bolívares a tasa USDT"', '"paymentAccepted": "USD, USDT, bolívares at the USDT rate"')
+    html = html.replace('"url": "https://davidpint1401.vercel.app/",', '"url": "https://davidpint1401.vercel.app/en/",')
+    html = html.replace('"paymentAccepted": "USD, USDT (Binance Pay), Zinli, bolívares (Pago Móvil / Bancamiga) a tasa USDT"',
+                        '"paymentAccepted": "USD, USDT (Binance Pay), Zinli, bolívares (Pago Móvil / Bancamiga) at the USDT rate"')
     html = html.replace('aria-label="Escríbeme por WhatsApp"', 'aria-label="Message me on WhatsApp"')
     return html
 

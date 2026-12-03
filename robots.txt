@@ -3,4 +3,4 @@ Allow: /
 Disallow: /tools/
 Disallow: /api/
 
-Sitemap: https://[DOMINIO]/sitemap.xml
+Sitemap: https://davidpint1401.vercel.app/sitemap.xml

@@ -1,5 +1,5 @@
 // David Pinto · La Nave Marketing
-// Menú móvil, año del footer y envío del formulario a Formspree.
+// Menú móvil, geodetección, pestañas interactivas, filtros, lightbox y formulario a WhatsApp.
 (function () {
   var en = document.documentElement.lang === 'en';
 
@@ -27,10 +27,6 @@
   }
 
   // Precios según el país del visitante (/api/geo, en Vercel).
-  // Venezuela ve solo los precios nacionales; cualquier otro país, solo los
-  // internacionales. Con el país detectado se quita el selector y los precios
-  // del otro mercado. Si no hay país (en tu computadora o para buscadores),
-  // se muestra el selector Venezuela / Internacional como respaldo.
   var root = document.documentElement;
   root.classList.add('js');
   var setRegion = function (region) {
@@ -55,8 +51,6 @@
     });
   };
 
-  // Idioma según el país: Venezuela y países de habla hispana en español,
-  // el resto en inglés. Si la persona eligió ES / EN a mano, se respeta.
   var HISPANIC = ['ES', 'MX', 'AR', 'CO', 'PE', 'VE', 'CL', 'EC', 'GT', 'CU', 'BO', 'DO', 'HN', 'PY', 'SV', 'NI', 'CR', 'PA', 'UY', 'PR', 'GQ'];
   var stored = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   document.querySelectorAll('.lang-switch a[hreflang]').forEach(function (a) {
@@ -83,6 +77,182 @@
   document.querySelectorAll('[data-year]').forEach(function (el) {
     el.textContent = new Date().getFullYear();
   });
+
+  // Panel interactivo en Hero (Launchpad) y pestañas de Portafolios / Branding
+  var bindTabs = function (tabAttr, panelAttr) {
+    var tabs = document.querySelectorAll('[' + tabAttr + ']');
+    var panels = document.querySelectorAll('[' + panelAttr + ']');
+    if (!tabs.length) return;
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var target = tab.getAttribute(tabAttr);
+        tabs.forEach(function (t) {
+          t.setAttribute('aria-selected', String(t === tab));
+        });
+        panels.forEach(function (p) {
+          p.hidden = p.id !== target;
+        });
+      });
+    });
+  };
+  bindTabs('data-lp-tab', 'data-lp-panel');
+  bindTabs('data-work-tab', 'data-work-panel');
+
+  // Filtro interactivo de Informes de resultados + Ver todos / Ver menos
+  var reportCards = Array.prototype.slice.call(document.querySelectorAll('#reports-grid .report'));
+  var reportFilters = document.querySelectorAll('[data-report-filter]');
+  var reportsMore = document.getElementById('reports-more');
+  var reportState = { cat: 'all', expanded: false };
+
+  var renderReports = function () {
+    if (!reportCards.length) return;
+    var visibleCount = 0;
+    reportCards.forEach(function (card) {
+      var tags = (card.getAttribute('data-report-tags') || '').split(/\s+/);
+      var matches = reportState.cat === 'all' || tags.indexOf(reportState.cat) >= 0;
+      var show = matches && (reportState.cat !== 'all' || reportState.expanded || visibleCount < 6);
+      card.hidden = !show;
+      if (matches) visibleCount += 1;
+    });
+    if (reportsMore) {
+      var canToggle = reportState.cat === 'all' && reportCards.length > 6;
+      reportsMore.hidden = !canToggle;
+      reportsMore.setAttribute('aria-expanded', String(reportState.expanded));
+      reportsMore.textContent = reportState.expanded
+        ? (en ? 'Show fewer' : 'Ver menos')
+        : (en ? 'View all 15 reports' : 'Ver los 15 informes');
+    }
+  };
+  if (reportCards.length) {
+    renderReports();
+    reportFilters.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        reportState.cat = btn.getAttribute('data-report-filter') || 'all';
+        reportFilters.forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        renderReports();
+      });
+    });
+    if (reportsMore) {
+      reportsMore.addEventListener('click', function () {
+        reportState.expanded = !reportState.expanded;
+        renderReports();
+      });
+    }
+  }
+
+  // Filtro interactivo de Formación y certificaciones
+  var certFilters = document.querySelectorAll('[data-cert-filter]');
+  var certCards = document.querySelectorAll('#certs-grid .cert-card');
+  if (certFilters.length && certCards.length) {
+    certFilters.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var cat = btn.getAttribute('data-cert-filter') || 'all';
+        certFilters.forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        certCards.forEach(function (card) {
+          card.hidden = !(cat === 'all' || card.getAttribute('data-cert-cat') === cat);
+        });
+      });
+    });
+  }
+
+  // Botones rápidos de servicios: preseleccionan el servicio en el formulario
+  document.querySelectorAll('[data-pick-service]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var select = document.getElementById('f-servicio');
+      var contact = document.getElementById('contacto');
+      var nameInput = document.getElementById('f-nombre');
+      var val = btn.getAttribute('data-pick-service');
+      if (select && val) {
+        Array.prototype.slice.call(select.options).forEach(function (opt, idx) {
+          if (opt.value === val || opt.text === val) select.selectedIndex = idx;
+        });
+      }
+      if (contact) contact.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (nameInput) setTimeout(function () { nameInput.focus(); }, 350);
+    });
+  });
+
+  // Lightbox interactivo para informes, manuales y publicaciones de inicio
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  var lbCap = document.getElementById('lightbox-caption');
+  var lbClose = document.getElementById('lightbox-close');
+  var lbPrev = document.getElementById('lightbox-prev');
+  var lbNext = document.getElementById('lightbox-next');
+  var lbGroup = [];
+  var lbIndex = 0;
+  var lbLastFocus = null;
+
+  var showLightboxItem = function (idx) {
+    if (!lbGroup.length || !lbImg || !lbCap) return;
+    lbIndex = (idx + lbGroup.length) % lbGroup.length;
+    var item = lbGroup[lbIndex];
+    lbImg.src = item.getAttribute('data-lightbox-src');
+    var imgChild = item.querySelector('img');
+    lbImg.alt = imgChild ? imgChild.alt : (item.getAttribute('data-lightbox-caption') || '');
+    lbCap.textContent = item.getAttribute('data-lightbox-caption') || '';
+    var hasNav = lbGroup.length > 1;
+    if (lbPrev) lbPrev.hidden = !hasNav;
+    if (lbNext) lbNext.hidden = !hasNav;
+  };
+
+  var closeLightbox = function () {
+    if (!lb) return;
+    lb.hidden = true;
+    if (lbImg) lbImg.src = '';
+    if (lbLastFocus) lbLastFocus.focus();
+  };
+
+  if (lb) {
+    document.querySelectorAll('[data-lightbox-src]').forEach(function (trigger) {
+      trigger.addEventListener('click', function (e) {
+        e.preventDefault();
+        lbLastFocus = trigger;
+        var grp = trigger.getAttribute('data-lightbox-group');
+        lbGroup = grp
+          ? Array.prototype.slice.call(document.querySelectorAll('[data-lightbox-group="' + grp + '"]'))
+          : [trigger];
+        var idx = lbGroup.indexOf(trigger);
+        showLightboxItem(idx >= 0 ? idx : 0);
+        lb.hidden = false;
+        if (lbClose) lbClose.focus();
+      });
+    });
+    if (lbClose) lbClose.addEventListener('click', closeLightbox);
+    if (lbPrev) lbPrev.addEventListener('click', function () { showLightboxItem(lbIndex - 1); });
+    if (lbNext) lbNext.addEventListener('click', function () { showLightboxItem(lbIndex + 1); });
+    lb.addEventListener('click', function (e) {
+      if (e.target === lb) closeLightbox();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (lb.hidden) return;
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowLeft' && lbGroup.length > 1) showLightboxItem(lbIndex - 1);
+      else if (e.key === 'ArrowRight' && lbGroup.length > 1) showLightboxItem(lbIndex + 1);
+    });
+  }
+
+  // Animación sutil al entrar en pantalla
+  var revealEls = document.querySelectorAll('[data-reveal]');
+  if (revealEls.length) {
+    if ('IntersectionObserver' in window) {
+      var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      revealEls.forEach(function (el) { obs.observe(el); });
+    } else {
+      revealEls.forEach(function (el) { el.classList.add('is-visible'); });
+    }
+  }
 
   // Formulario: arma el mensaje y abre WhatsApp Business
   document.querySelectorAll('[data-form]').forEach(function (form) {
