@@ -120,7 +120,7 @@
       reportsMore.setAttribute('aria-expanded', String(reportState.expanded));
       reportsMore.textContent = reportState.expanded
         ? (en ? 'Show fewer' : 'Ver menos')
-        : (en ? 'View all 15 reports' : 'Ver los 15 informes');
+        : (en ? 'View all ' + reportCards.length + ' reports' : 'Ver los ' + reportCards.length + ' informes');
     }
   };
   if (reportCards.length) {
