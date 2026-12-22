@@ -43,6 +43,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://davidpint1401.vercel.app/casos/rucha/"/>
   </url>
   <url>
+    <loc>https://davidpint1401.vercel.app/casos/plafam/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://davidpint1401.vercel.app/casos/plafam/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://davidpint1401.vercel.app/en/cases/plafam/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://davidpint1401.vercel.app/casos/plafam/"/>
+  </url>
+  <url>
+    <loc>https://davidpint1401.vercel.app/en/cases/plafam/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://davidpint1401.vercel.app/casos/plafam/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://davidpint1401.vercel.app/en/cases/plafam/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://davidpint1401.vercel.app/casos/plafam/"/>
+  </url>
+  <url>
     <loc>https://davidpint1401.vercel.app/casos/centro-plaza/</loc>
     <lastmod>2026-10-26</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://davidpint1401.vercel.app/casos/centro-plaza/"/>

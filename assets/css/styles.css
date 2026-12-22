@@ -666,7 +666,9 @@ p { margin: 0 0 1em; }
 .cover img.cover__wide { width: 72%; max-width: none; height: auto; }
 .cover--guaroshop { background: #010101; }
 .cover--rucha { background: #3C3931; }
+.cover--plafam { background: #F8ECF1; }
 .cover--rucha::after, .cover--guaroshop::after { opacity: .9; }
+.cover--plafam::after { opacity: .85; }
 .browser {
   width: 84%;
   background: var(--white);
